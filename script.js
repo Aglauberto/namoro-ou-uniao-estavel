@@ -3,7 +3,7 @@
    ========================================================= */
 
 /* >>> COLE AQUI o link do checkout (Hotmart, Kiwify etc.) quando estiver configurado <<< */
-const CHECKOUT_URL = '';
+const CHECKOUT_URL = 'https://pay.hotmart.com/J108570932T';
 
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
