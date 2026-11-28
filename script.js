@@ -14,6 +14,16 @@ const CHECKOUT_URL = 'https://pay.hotmart.com/J108570932T';
       a.href = CHECKOUT_URL;
       a.target = '_blank';
       a.rel = 'noopener';
+      a.addEventListener('click', () => {
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'InitiateCheckout', {
+            content_name: 'Namoro ou União Estável?',
+            content_category: 'Guia Prático Digital',
+            value: 97.00,
+            currency: 'BRL'
+          });
+        }
+      });
     } else {
       a.addEventListener('click', (e) => {
         e.preventDefault();
