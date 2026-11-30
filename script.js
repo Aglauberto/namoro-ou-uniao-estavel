@@ -2,38 +2,72 @@
    Namoro ou União Estável? · interações
    ========================================================= */
 
-/* >>> COLE AQUI o link do checkout (Hotmart, Kiwify etc.) quando estiver configurado <<< */
-const CHECKOUT_URL = 'https://pay.hotmart.com/J108570932T';
+/* >>> LINK OFICIAL DE CHECKOUT HOTMART <<< */
+const CHECKOUT_BASE_URL = 'https://pay.hotmart.com/J108570932T';
+const DEFAULT_FUNNEL = 'namoro_lp';
+
+const ALLOWED_PARAMS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'src',
+  'sck',
+  'fbclid'
+];
+
+function buildCheckoutUrl(baseUrl, defaultFunnel) {
+  try {
+    const url = new URL(baseUrl);
+    const currentParams = new URLSearchParams(window.location.search);
+
+    ALLOWED_PARAMS.forEach((param) => {
+      if (currentParams.has(param)) {
+        const val = currentParams.get(param);
+        if (val) {
+          if (param === 'src' || param === 'sck') {
+            url.searchParams.set(param, `${val}_${defaultFunnel}`);
+          } else {
+            url.searchParams.set(param, val);
+          }
+        }
+      }
+    });
+
+    if (!url.searchParams.has('src')) {
+      url.searchParams.set('src', defaultFunnel);
+    }
+    if (!url.searchParams.has('sck')) {
+      url.searchParams.set('sck', defaultFunnel);
+    }
+
+    return url.toString();
+  } catch (e) {
+    return baseUrl;
+  }
+}
 
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Checkout ---------- */
+  /* ---------- Checkout & Rastreamento ---------- */
+  const finalCheckoutUrl = buildCheckoutUrl(CHECKOUT_BASE_URL, DEFAULT_FUNNEL);
+
   document.querySelectorAll('.js-checkout').forEach((a) => {
-    if (CHECKOUT_URL) {
-      a.href = CHECKOUT_URL;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.addEventListener('click', () => {
-        if (typeof window.fbq === 'function') {
-          window.fbq('track', 'InitiateCheckout', {
-            content_name: 'Namoro ou União Estável?',
-            content_category: 'Guia Prático Digital',
-            value: 97.00,
-            currency: 'BRL'
-          });
-        }
-      });
-    } else {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        const oferta = document.getElementById('oferta');
-        if (oferta) {
-          oferta.scrollIntoView({ behavior: 'smooth' });
-        }
-        console.warn('Defina CHECKOUT_URL em script.js para levar direto ao gateway externo.');
-      });
-    }
+    a.href = finalCheckoutUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.addEventListener('click', () => {
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'InitiateCheckout', {
+          content_name: 'Namoro ou União Estável?',
+          content_category: 'Guia Prático Digital',
+          value: 97.00,
+          currency: 'BRL'
+        });
+      }
+    });
   });
 
   /* ---------- Feedback no toque (iOS só aplica :active com um listener de touch) ---------- */
