@@ -4,7 +4,7 @@
 
 /* >>> LINK OFICIAL DE CHECKOUT HOTMART <<< */
 const CHECKOUT_BASE_URL = 'https://pay.hotmart.com/J108570932T';
-const DEFAULT_FUNNEL = 'namoro_lp';
+const DEFAULT_FUNNEL = 'namoro-lp';
 
 const ALLOWED_PARAMS = [
   'utm_source',
@@ -27,7 +27,7 @@ function buildCheckoutUrl(baseUrl, defaultFunnel) {
         const val = currentParams.get(param);
         if (val) {
           if (param === 'src' || param === 'sck') {
-            url.searchParams.set(param, `${val}_${defaultFunnel}`);
+            url.searchParams.set(param, `${val}-${defaultFunnel}`);
           } else {
             url.searchParams.set(param, val);
           }
